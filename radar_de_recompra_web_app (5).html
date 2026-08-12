@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Radar de Recompra - O App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f1f5f9; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-emerald-500 selection:text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const Icons = {
+            Radar: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" /></svg>,
+            BrandRadar: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M7.5 7.5l2.121 2.121m4.758 4.758L16.5 16.5M15.5 7.5l-2.121 2.121m-4.758 4.758L6.5 16.5M12 9a3 3 0 100 6 3 3 0 000-6z" /></svg>,
+            ChartUp: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M18 2.25H21.75V6M21.75 2.25L13.5 10.5L9.75 6.75L2.25 14.25" /><path strokeLinecap="round" strokeLinejoin="round" d="M3 18v-3m4 3v-5m4 5v-7m4 7v-9" /></svg>,
+            Chat: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>,
+            Calculator: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.502-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm-7.5-12h8.25c.621 0 1.125.504 1.125 1.125v15.75c0 .621-.504 1.125-1.125 1.125h-8.25a1.125 1.125 0 01-1.125-1.125V3.375c0-.621.504-1.125 1.125-1.125z" /></svg>,
+            Gamepad: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a1.5 1.5 0 01-1.5 1.5H6.94a1.5 1.5 0 00-1.06.44L4.5 9.395c-.383.383-.6 1.056-.6 1.59 0 .534.217 1.207.6 1.59l1.38 1.38a1.5 1.5 0 001.06.44h2.76a1.5 1.5 0 011.5 1.5v0c0 .355-.186.676-.401.959-.221.29-.349.634-.349 1.003 0 1.036 1.007 1.875 2.25 1.875s-2.25-.84 2.25-1.875c0-.369-.128-.713-.349-1.003-.215-.283-.401-.604-.401-.959v0a1.5 1.5 0 011.5-1.5h2.76a1.5 1.5 0 001.06-.44l1.38-1.38c.383-.383.6-1.056.6-1.59 0-.534-.217-1.207-.6-1.59l-1.38-1.38a1.5 1.5 0 00-1.06-.44H15.75a1.5 1.5 0 01-1.5-1.5v0z" /></svg>,
+            Activity: () => <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+        };
+
+        const Toast = ({ message, type = "success", isVisible }) => {
+            if (!isVisible) return null;
+            return (
+                <div className={`fixed top-4 right-4 left-4 sm:left-auto sm:w-96 p-4 rounded-2xl shadow-2xl z-50 transform transition-all duration-300 flex items-start gap-3 border ${
+                    type === "error" ? "bg-rose-950 text-rose-200 border-rose-500" : "bg-emerald-950 text-emerald-200 border-emerald-500"
+                }`}>
+                    <div className={`mt-0.5 ${type === "error" ? "text-rose-400" : "text-emerald-400"}`}>
+                        {type === "error" ? "⚠️" : "✅"}
+                    </div>
+                    <div>
+                        <h4 className="font-bold text-sm">{type === "error" ? "Atenção!" : "Sucesso!"}</h4>
+                        <p className="text-xs mt-1 opacity-90">{message}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = ({ changeTab }) => {
+            const [registros, setRegistros] = React.useState(() => {
+                const saved = localStorage.getItem('sv_vendas_salvas');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [showModal, setShowModal] = React.useState(false);
+            const [novoRegistro, setNovoRegistro] = React.useState({ cliente: '', valor: '', ferramenta: 'Anti-Vácuo Inteligente' });
+            const [toast, setToast] = React.useState({ show: false, msg: '', type: 'success' });
+
+            React.useEffect(() => {
+                localStorage.setItem('sv_vendas_salvas', JSON.stringify(registros));
+            }, [registros]);
+
+            const showToast = (msg, type = "success") => {
+                setToast({ show: true, msg, type });
+                setTimeout(() => setToast({ show: false, msg: '', type: 'success' }), 3000);
+            };
+
+            const totalSalvo = registros.reduce((acc, curr) => acc + curr.valor, 0);
+
+            const handleRegistrar = (e) => {
+                e.preventDefault();
+                if (!novoRegistro.cliente || !novoRegistro.valor) {
+                    showToast("Preencha o nome e o valor!", "error");
+                    return;
+                }
+                
+                const valorNumerico = parseFloat(novoRegistro.valor.replace(',', '.'));
+                if (isNaN(valorNumerico) || valorNumerico <= 0) {
+                    showToast("Digite um valor válido!", "error");
+                    return;
+                }
+
+                const newReg = {
+                    id: Date.now(),
+                    cliente: novoRegistro.cliente,
+                    valor: valorNumerico,
+                    ferramenta: novoRegistro.ferramenta || 'Anti-Vácuo Inteligente',
+                    data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                };
+
+                setRegistros([newReg, ...registros]);
+                setNovoRegistro({ cliente: '', valor: '', ferramenta: 'Anti-Vácuo Inteligente' });
+                setShowModal(false);
+                showToast("Venda resgatada com sucesso!");
+            };
+
+            const deletarRegistro = (id) => {
+                setRegistros(registros.filter(r => r.id !== id));
+                showToast("Registro removido.", "error");
+            };
+
+            return (
+                <div className="space-y-6">
+                    <Toast message={toast.msg} type={toast.type} isVisible={toast.show} />
+
+                    <div className="bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-3xl shadow-xl text-center space-y-4 relative">
+                        <div className="absolute top-6 left-6 w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <Icons.ChartUp />
+                        </div>
+                        <span className="text-xs font-black text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-800/80 px-3 py-1.5 rounded-full inline-block">
+                            Extrato Real de Lucro Salvo
+                        </span>
+                        <h2 className="text-4xl sm:text-6xl font-black text-white py-2">
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalSalvo)}
+                        </h2>
+                        <div className="flex justify-center gap-4 text-sm text-slate-400 font-medium">
+                            <div className="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
+                                <strong className="text-slate-200">{registros.length}</strong> clientes resgatados
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-between items-center px-2">
+                        <h3 className="text-lg font-bold text-white">Histórico de Resgates</h3>
+                        <button 
+                            onClick={() => setShowModal(true)}
+                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black py-2 px-4 rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20 active:scale-95"
+                        >
+                            + Registrar Venda
+                        </button>
+                    </div>
+
+                    {registros.length === 0 ? (
+                        <div className="bg-slate-900/60 border border-slate-800 border-dashed rounded-3xl p-10 text-center space-y-4">
+                            <span className="text-4xl">📭</span>
+                            <p className="text-slate-400 text-sm font-medium">Nenhuma venda registrada ainda.<br/>Use o Anti-Vácuo, feche a venda e registre aqui!</p>
+                            <button onClick={() => changeTab('antivacuo')} className="text-emerald-400 text-xs font-bold uppercase underline">Ir para Anti-Vácuo</button>
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {registros.map(reg => (
+                                <div key={reg.id} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between group hover:border-emerald-500/50 transition-colors">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-emerald-950 border border-emerald-500/50 flex items-center justify-center text-emerald-400 font-bold">
+                                            {reg.cliente.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <p className="text-white font-bold">{reg.cliente}</p>
+                                            <div className="flex items-center gap-2 mt-0.5">
+                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">{reg.ferramenta || 'Anti-Vácuo Inteligente'}</span>
+                                                <span className="text-xs text-slate-500">{reg.data}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <span className="text-emerald-400 font-black">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(reg.valor)}</span>
+                                        <button onClick={() => deletarRegistro(reg.id)} className="text-slate-600 hover:text-rose-400 transition-colors" title="Excluir">
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {showModal && (
+                        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                            <div className="bg-slate-900 border border-slate-700 p-6 rounded-3xl w-full max-w-sm shadow-2xl">
+                                <h3 className="text-xl font-black text-white mb-4">Registrar Venda Salva</h3>
+                                <form onSubmit={handleRegistrar} className="space-y-4">
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-400 uppercase">Nome do Cliente</label>
+                                        <input 
+                                            type="text" 
+                                            value={novoRegistro.cliente}
+                                            onChange={e => setNovoRegistro({...novoRegistro, cliente: e.target.value})}
+                                            className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white mt-1 outline-none focus:border-emerald-500 text-sm"
+                                            placeholder="Ex: Ana Silva"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-400 uppercase">Ferramenta Utilizada</label>
+                                        <select 
+                                            value={novoRegistro.ferramenta}
+                                            onChange={e => setNovoRegistro({...novoRegistro, ferramenta: e.target.value})}
+                                            className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white mt-1 outline-none focus:border-emerald-500 text-sm"
+                                        >
+                                            <option value="Anti-Vácuo Inteligente">Anti-Vácuo Inteligente</option>
+                                            <option value="Calculadora Antidesconto">Calculadora Antidesconto</option>
+                                            <option value="Radar de Sumidos">Radar de Sumidos</option>
+                                            <option value="Treinamento / Simulador">Treinamento / Simulador</option>
+                                            <option value="Atendimento / Outro">Atendimento / Outro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-400 uppercase">Valor Recebido (R$)</label>
+                                        <input 
+                                            type="number" 
+                                            step="0.01"
+                                            value={novoRegistro.valor}
+                                            onChange={e => setNovoRegistro({...novoRegistro, valor: e.target.value})}
+                                            className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white mt-1 outline-none focus:border-emerald-500 text-sm"
+                                            placeholder="Ex: 150.00"
+                                        />
+                                    </div>
+                                    <div className="flex gap-3 pt-2">
+                                        <button type="button" onClick={() => setShowModal(false)} className="flex-1 bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-700">Cancelar</button>
+                                        <button type="submit" className="flex-1 bg-emerald-500 text-slate-900 font-bold py-3 rounded-xl hover:bg-emerald-400">Registrar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AntiVacuo = () => {
+            const [selectedObjection, setSelectedObjection] = React.useState('preco');
+            const [selectedTone, setSelectedTone] = React.useState('amigavel');
+            const [clienteNome, setClienteNome] = React.useState('');
+            const [currentScripts, setCurrentScripts] = React.useState([]);
+            const [toast, setToast] = React.useState({ show: false, msg: '', type: 'success' });
+
+            const showToast = (msg, type = 'success') => {
+                setToast({ show: true, msg, type });
+                setTimeout(() => setToast({ show: false, msg: '', type: 'success' }), 3000);
+            };
+
+            const scriptsBase = {
+                preco: {
+                    amigavel: [
+                        "Oi {cliente}! Vi que não nos falamos mais. O preço pesou um pouco agora? Me avisa que tento uma condição especial pra você! 😊",
+                        "{cliente}, tudo bem? Pensei aqui: se a gente dividisse esse valor de um jeito que fique leve pra você, a gente fecha hoje?",
+                        "Tudo bem sumir, {cliente}! Acontece. Mas me conta, ficou pesado no orçamento? Se sim, me dá um alô que a gente dá um jeito.",
+                        "Oi {cliente}, sei que às vezes o valor assusta na primeira olhada, mas eu não quero que você fique sem. Posso te mostrar uma alternativa?",
+                        "Opa {cliente}! Não quero ser chato, só vim ver se o valor ficou fora do esperado. Se me disser o quanto pode pagar, tento ajudar!",
+                        "Oi {cliente}! Senti falta da nossa conversa. O valor ficou fora do seu planejamento deste mês? Posso te ajudar com isso.",
+                        "Tudo bem, {cliente}? A gente sabe que orçamento às vezes aperta. Quer conversar sobre uma forma mais tranquila de fechar?",
+                        "Oi {cliente}! Passando para saber se o investimento ficou pesado. Temos uma flexibilidade bacana hoje, quer ver?",
+                        "{cliente}, olhada rápida aqui: se eu conseguir encaixar no seu orçamento atual, a gente fecha?",
+                        "Oi {cliente}! Vamos resolver essa questão do valor juntos? Me diga quanto esperava investir que alinho com meu gerente."
+                    ],
+                    agressivo: [
+                        "{cliente}, a condição que te passei expira hoje às 18h. Se não fechar, o valor volta ao normal amanhã. Vamos garantir?",
+                        "Notei que você visualizou e não respondeu. {cliente}, estou segurando o preço promocional pra você, mas só consigo até hoje. Qual a decisão?",
+                        "Última chance de aproveitar esse valor, {cliente}! Outros clientes estão na fila. Posso confirmar seu pedido ou libero a vaga?",
+                        "{cliente}, eu consigo segurar esse preço só mais algumas horas. Depois disso, tabela nova. Vamos fechar e tirar isso da frente?",
+                        "Você não vai achar esse preço amanhã, {cliente}. É pegar ou largar a oportunidade. Posso gerar o seu link de pagamento?",
+                        "{cliente}, o lote promocional está acabando agora. Confirma comigo para não perder o valor atual!",
+                        "Atenção {cliente}: a tabela de preços vai subir amanhã cedo. Vamos fechar agora com o valor antigo?",
+                        "{cliente}, os estoques com esse preço estão esgotando. Posso emitir sua cobrança?",
+                        "Não deixe para depois, {cliente}. O desconto de hoje é único e encerra em minutos.",
+                        "{cliente}, ou fechamos agora com essa condição ou o preço revisado entra em vigor. O que decide?"
+                    ]
+                },
+                concorrente: {
+                    amigavel: [
+                        "{cliente}, entendo pesquisar concorrência! Mas lembra da nossa garantia e suporte que conversamos? Isso vale a pena. Vamos fechar?",
+                        "Oi {cliente}, achou mais barato por aí? Normal! Mas cuidado com o barato que sai caro. Aqui a qualidade é certa. O que acha?",
+                        "Sinceridade, {cliente}: eles te dão o suporte que nós damos pós-venda? Qualquer coisa, estou aqui. Vamos fazer negócio?",
+                        "Ei {cliente}, pesquise à vontade! Mas sei que no fundo você gostou do nosso atendimento. Vem com a gente que não tem erro!",
+                        "{cliente}, se o vizinho cobriu, me fala! Quero muito te ter como cliente e vou lutar por essa venda. O que falta pra fecharmos?",
+                        "Oi {cliente}! Comparar é ótimo, mas veja bem os diferenciais que oferecemos exclusivamente para você.",
+                        "Entendo sua pesquisa, {cliente}. Mas no longo prazo, nosso atendimento faz toda a diferença. O que acha de fecharmos?",
+                        "{cliente}, se encontrou menor preço, me dê a chance de cobrir os benefícios agregados!",
+                        "Sabemos que há opções, {cliente}, mas a nossa entrega e pós-venda são incomparáveis.",
+                        "Oi {cliente}, vamos ponderar o custo-benefício real? Tenho certeza que nossa proposta é superior."
+                    ],
+                    agressivo: [
+                        "{cliente}, se você quer apenas preço, pode ir no concorrente. Se quer resultado sem dor de cabeça, é comigo. Qual você escolhe?",
+                        "Você pode comprar o mais barato e arriscar, ou fechar comigo e ter certeza absoluta do que está levando, {cliente}. A escolha é sua.",
+                        "Não adianta pagar menos e ter problema depois, {cliente}. A qualidade do meu produto se paga sozinha. Vamos agir como profissionais e fechar?",
+                        "{cliente}, meu preço reflete a entrega de excelência. Quem cobra menos, entrega menos. Você quer excelência ou economia boba?",
+                        "O concorrente não vai te dar a garantia que eu te dou, {cliente}. Coloca isso na balança. Tô com o pedido pronto aqui, posso soltar?",
+                        "Quer arriscar com amador ou fechar com quem resolve, {cliente}?",
+                        "Economia barata sai caro no fim, {cliente}. Vamos fechar com quem tem garantia real?",
+                        "{cliente}, o concorrente entrega metade do que prometemos. Decida se quer resultado ou dor de cabeça.",
+                        "Não perca tempo com quem não tem nossa estrutura, {cliente}. Posso faturar seu pedido?",
+                        "Quem garante o seu sucesso sou eu, {cliente}. Vamos fechar agora e deixar o concorrente para trás."
+                    ]
+                }
+            };
+
+            const getRandomScripts = () => {
+                const pool = scriptsBase[selectedObjection]?.[selectedTone] || scriptsBase.preco.amigavel;
+                const shuffled = [...pool].sort(() => 0.5 - Math.random());
+                setCurrentScripts(shuffled.slice(0, 2));
+            };
+
+            React.useEffect(() => {
+                getRandomScripts();
+            }, [selectedObjection, selectedTone]);
+
+            const formatScript = (text) => {
+                const nomeFinal = clienteNome.trim() || '[Cliente]';
+                return text.replace(/{cliente}/g, nomeFinal);
+            };
+
+            const copyToClipboard = (text) => {
+                if (!clienteNome.trim()) {
+                    showToast("Preencha o Nome do Cliente antes de copiar para evitar o envio com colchetes!", "error");
+                    return;
+                }
+                const finalMessage = formatScript(text);
+                const tempTextArea = document.createElement("textarea");
+                tempTextArea.value = finalMessage;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Mensagem copiada sem colchetes pronta para envio!");
+                } catch (err) {
+                    showToast("Erro ao copiar.", "error");
+                }
+                document.body.removeChild(tempTextArea);
+            };
+
+            return (
+                <div className="space-y-6">
+                    <Toast message={toast.msg} type={toast.type} isVisible={toast.show} />
+                    
+                    <div className="bg-slate-900/90 border border-slate-800 p-5 sm:p-6 rounded-3xl shadow-xl space-y-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-cyan-950 flex items-center justify-center text-cyan-400 border border-cyan-800/80">
+                                <Icons.Chat />
+                            </div>
+                            <h2 className="text-xl font-black text-white">Anti-Vácuo Inteligente</h2>
+                        </div>
+
+                        <div>
+                            <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Nome do Cliente (Obrigatório para Anti-Colchetes)</label>
+                            <input 
+                                type="text"
+                                value={clienteNome}
+                                onChange={e => setClienteNome(e.target.value)}
+                                placeholder="Ex: Rodrigo"
+                                className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-sm outline-none focus:border-cyan-500"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="text-xs font-bold text-slate-400 uppercase mb-2 block">Motivo do Vácuo (Objeção)</label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button onClick={() => setSelectedObjection('preco')} className={`p-3 text-xs sm:text-sm font-bold rounded-xl border transition-all ${selectedObjection === 'preco' ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-lg shadow-cyan-500/20' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`}>Preço</button>
+                                    <button onClick={() => setSelectedObjection('concorrente')} className={`p-3 text-xs sm:text-sm font-bold rounded-xl border transition-all ${selectedObjection === 'concorrente' ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-lg shadow-cyan-500/20' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`}>Concorrente</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-xs font-bold text-slate-400 uppercase mb-2 block">Tom de Voz</label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button onClick={() => setSelectedTone('amigavel')} className={`p-3 text-xs sm:text-sm font-bold rounded-xl border transition-all ${selectedTone === 'amigavel' ? 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-500/20' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`}>Amigável</button>
+                                    <button onClick={() => setSelectedTone('agressivo')} className={`p-3 text-xs sm:text-sm font-bold rounded-xl border transition-all ${selectedTone === 'agressivo' ? 'bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/20' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}`}>Escassez</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center px-2">
+                            <h3 className="text-sm font-bold text-slate-300">Sugestões (2 Opções Geradas):</h3>
+                            <button onClick={getRandomScripts} className="text-xs font-bold text-cyan-400 flex items-center gap-1 hover:text-cyan-300 bg-cyan-950 px-3 py-1.5 rounded-lg border border-cyan-800/80 active:scale-95 transition-all">
+                                <span>🔄</span> Gerar Novas Mensagens Mágicas
+                            </button>
+                        </div>
+                        {currentScripts.map((script, idx) => (
+                            <div key={idx} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 relative group hover:border-cyan-500/40 transition-colors">
+                                <p className="text-slate-200 text-sm md:text-base leading-relaxed pr-10">{formatScript(script)}</p>
+                                <button onClick={() => copyToClipboard(script)} className="absolute top-4 right-4 text-slate-500 hover:text-cyan-400 bg-slate-950 p-2 rounded-lg border border-slate-800 hover:border-cyan-500/50 transition-all active:scale-90" title="Copiar Mensagem">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const Calculadora = () => {
+            const [form, setForm] = React.useState({ cliente: '', produto: '', voucher: '', brinde: '' });
+            const [mathForm, setMathForm] = React.useState({ precoBase: '', descontoPedido: '', custoBrinde: '' });
+            const [currentScripts, setCurrentScripts] = React.useState([]);
+            const [toast, setToast] = React.useState({ show: false, msg: '', type: 'success' });
+
+            const showToast = (msg, type = 'success') => {
+                setToast({ show: true, msg, type });
+                setTimeout(() => setToast({ show: false, msg: '', type: 'success' }), 3000);
+            };
+
+            const scriptsCalc = [
+                "Oi {cliente}! Pra fechar {produto} hoje com você sem mexer no preço base, eu te libero um voucher de R$ {voucher} para usar na próxima compra. Fechado?",
+                "{cliente}, entendo pedir desconto em {produto}. Em vez de baixar o valor, posso te incluir {brinde} totalmente grátis agora. Que tal?",
+                "Olha {cliente}, o valor de {produto} é o nosso preço de tabela pela qualidade entregue. Mas para decidirmos hoje, te dou R$ {voucher} de desconto exclusivo na próxima e {brinde} agora.",
+                "{cliente}, desconto em dinheiro eu não consigo, mas consigo agregar muito mais valor em {produto} incluindo {brinde} de presente. Vamos fechar?",
+                "Se a gente fechar agora {produto}, {cliente}, eu absorvo a taxa e ainda te dou um voucher de R$ {voucher}. Combinado?",
+                "{cliente}, o menor preço que consigo para {produto} mantendo nossa garantia VIP é esse. Mas posso te bonificar com {brinde} para compensar. Bora?"
+            ];
+
+            const getRandomCalcScripts = () => {
+                const shuffled = [...scriptsCalc].sort(() => 0.5 - Math.random());
+                setCurrentScripts(shuffled.slice(0, 2));
+            };
+
+            React.useEffect(() => {
+                getRandomCalcScripts();
+            }, []);
+
+            const formatMessage = (template) => {
+                let msg = template;
+                msg = msg.replace(/{cliente}/g, form.cliente || '[Cliente]');
+                msg = msg.replace(/{produto}/g, form.produto || '[Produto]');
+                msg = msg.replace(/{voucher}/g, form.voucher || '[Voucher]');
+                msg = msg.replace(/{brinde}/g, form.brinde || '[Brinde]');
+                return msg;
+            };
+
+            const handleCopy = (template) => {
+                if (!form.cliente || !form.produto) {
+                    showToast("Preencha Nome do Cliente e Produto antes de copiar!", "error");
+                    return;
+                }
+                const finalMessage = formatMessage(template);
+                const tempTextArea = document.createElement("textarea");
+                tempTextArea.value = finalMessage;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Script antidesconto copiado sem colchetes!");
+                } catch (err) {
+                    showToast("Erro ao copiar.", "error");
+                }
+                document.body.removeChild(tempTextArea);
+            };
+
+            const precoCalc = parseFloat(mathForm.precoBase) || 0;
+            const descontoPerc = parseFloat(mathForm.descontoPedido) || 0;
+            const custoBrindeCalc = parseFloat(mathForm.custoBrinde) || 0;
+            const valorPerdidoDesconto = precoCalc * (descontoPerc / 100);
+            const lucroSalvo = valorPerdidoDesconto - custoBrindeCalc;
+
+            return (
+                <div className="space-y-6">
+                    <Toast message={toast.msg} type={toast.type} isVisible={toast.show} />
+                    
+                    <div className="bg-slate-900/90 border border-slate-800 p-5 sm:p-6 rounded-3xl shadow-xl space-y-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-rose-950 flex items-center justify-center text-rose-400 border border-rose-800/80">
+                                <Icons.Calculator />
+                            </div>
+                            <h2 className="text-xl font-black text-white">Calculadora Financeira</h2>
+                        </div>
+                        
+                        <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-4">
+                            <h3 className="text-sm font-bold text-slate-300">1. Simulação de Margem (Lucro Real Salvo)</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Preço do Produto (R$)</label><input type="number" value={mathForm.precoBase} onChange={e => setMathForm({...mathForm, precoBase: e.target.value})} className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: 1000" /></div>
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Desconto Pedido (%)</label><input type="number" value={mathForm.descontoPedido} onChange={e => setMathForm({...mathForm, descontoPedido: e.target.value})} className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: 10" /></div>
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Custo do Brinde (R$)</label><input type="number" value={mathForm.custoBrinde} onChange={e => setMathForm({...mathForm, custoBrinde: e.target.value})} className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: 20" /></div>
+                            </div>
+                            
+                            {(precoCalc > 0 && descontoPerc > 0) && (
+                                <div className="mt-4 flex flex-col sm:flex-row gap-4 pt-4 border-t border-slate-800">
+                                    <div className="flex-1 bg-rose-950/30 border border-rose-900/50 p-3 rounded-xl text-center">
+                                        <p className="text-xs text-rose-300 font-bold">Lucro perdido se der o desconto</p>
+                                        <p className="text-xl font-black text-rose-400 mt-1">- {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorPerdidoDesconto)}</p>
+                                    </div>
+                                    <div className="flex-1 bg-emerald-950/30 border border-emerald-900/50 p-3 rounded-xl text-center">
+                                        <p className="text-xs text-emerald-300 font-bold">Você salva oferecendo o brinde</p>
+                                        <p className="text-xl font-black text-emerald-400 mt-1">{lucroSalvo > 0 ? '+' : ''} {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(lucroSalvo)}</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="space-y-4 pt-2">
+                            <h3 className="text-sm font-bold text-slate-300">2. Gerador de Scripts Antidesconto</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Nome do Cliente</label><input type="text" value={form.cliente} onChange={e => setForm({...form, cliente: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: Carlos" /></div>
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Produto / Serviço</label><input type="text" value={form.produto} onChange={e => setForm({...form, produto: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: Consultoria / Aparelho" /></div>
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Valor do Voucher (R$)</label><input type="text" value={form.voucher} onChange={e => setForm({...form, voucher: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: 50" /></div>
+                                <div><label className="text-xs font-bold text-slate-400 uppercase">Brinde / Mimo Incluso</label><input type="text" value={form.brinde} onChange={e => setForm({...form, brinde: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-rose-500 text-sm" placeholder="Ex: Frete Grátis" /></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center px-2">
+                            <h3 className="text-sm font-bold text-slate-300">Scripts de Defesa de Margem:</h3>
+                            <button onClick={getRandomCalcScripts} className="text-xs font-bold text-rose-400 flex items-center gap-1 hover:text-rose-300 bg-rose-950 px-3 py-1.5 rounded-lg border border-rose-800/80 active:scale-95 transition-all">
+                                <span>🔄</span> Sortear Outros
+                            </button>
+                        </div>
+                        {currentScripts.map((template, idx) => (
+                            <div key={idx} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 relative group hover:border-rose-500/40 transition-colors">
+                                <p className="text-slate-200 text-sm md:text-base leading-relaxed pr-10">{formatMessage(template)}</p>
+                                <button onClick={() => handleCopy(template)} className="absolute top-4 right-4 text-slate-500 hover:text-rose-400 bg-slate-950 p-2 rounded-lg border border-slate-800 hover:border-rose-500/50 transition-all active:scale-90" title="Copiar Script">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const RadarSumidos = () => {
+            const [form, setForm] = React.useState({ cliente: '', loja: '', produto: '', brinde: '' });
+            const [currentCampaigns, setCurrentCampaigns] = React.useState([]);
+            const [toast, setToast] = React.useState({ show: false, msg: '', type: 'success' });
+
+            const showToast = (msg, type = 'success') => {
+                setToast({ show: true, msg, type });
+                setTimeout(() => setToast({ show: false, msg: '', type: 'success' }), 3000);
+            };
+
+            const templates = [
+                "Oi {cliente}! Faz um tempinho que você não passa aqui na {loja}. Tenho uma oferta especial de {produto} separada pra você. Vem ver!",
+                "{cliente}, sumiu hein! A {loja} tá com saudade. Se você voltar essa semana pra fechar {produto}, te dou {brinde} de presente. Topa?",
+                "Notícia boa, {cliente}! Chegou novidade de {produto} aqui na {loja} e lembrei de você na hora. Posso te mandar as fotos?",
+                "Oi {cliente}, tudo bem? Sou da {loja}. Percebi que faz tempo que não pede {produto}. Pra celebrar seu retorno, liberei um {brinde}. Vamos aproveitar?",
+                "{cliente}, alerta de condição exclusiva da {loja}! Só para clientes VIPs: {produto} com uma condição surreal hoje. Me responde 'EU QUERO' pra saber.",
+                "Tava arrumando os cadastros da {loja} e senti sua falta, {cliente}. Queria te dar {brinde} na sua próxima compra de {produto}. Bora fechar negócio?"
+            ];
+
+            const getRandomCampaigns = () => {
+                const shuffled = [...templates].sort(() => 0.5 - Math.random());
+                setCurrentCampaigns(shuffled.slice(0, 2));
+            };
+
+            React.useEffect(() => {
+                getRandomCampaigns();
+            }, []);
+
+            const formatMessage = (template) => {
+                let msg = template;
+                msg = msg.replace(/{cliente}/g, form.cliente || '[Cliente]');
+                msg = msg.replace(/{loja}/g, form.loja || '[Loja]');
+                msg = msg.replace(/{produto}/g, form.produto || '[Produto]');
+                msg = msg.replace(/{brinde}/g, form.brinde || '[Brinde]');
+                return msg;
+            };
+
+            const handleCopy = (template) => {
+                if (!form.cliente || !form.loja || !form.produto) {
+                    showToast("Preencha Cliente, Loja e Produto antes de copiar!", "error");
+                    return;
+                }
+                const finalMessage = formatMessage(template);
+                const tempTextArea = document.createElement("textarea");
+                tempTextArea.value = finalMessage;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Campanha copiada pronta para envio!");
+                } catch (err) {
+                    showToast("Erro ao copiar.", "error");
+                }
+                document.body.removeChild(tempTextArea);
+            };
+
+            return (
+                <div className="space-y-6">
+                    <Toast message={toast.msg} type={toast.type} isVisible={toast.show} />
+                    
+                    <div className="bg-slate-900/90 border border-slate-800 p-5 sm:p-6 rounded-3xl shadow-xl space-y-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 border border-emerald-800/80">
+                                <Icons.Radar />
+                            </div>
+                            <h2 className="text-xl font-black text-white">Radar de Sumidos</h2>
+                        </div>
+                        
+                        <p className="text-sm text-slate-400">Preencha os dados abaixo para gerar campanhas sem colchetes.</p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label className="text-xs font-bold text-slate-400 uppercase">Nome do Cliente</label><input type="text" value={form.cliente} onChange={e => setForm({...form, cliente: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-emerald-500 text-sm" placeholder="Ex: João" /></div>
+                            <div><label className="text-xs font-bold text-slate-400 uppercase">Sua Loja/Empresa</label><input type="text" value={form.loja} onChange={e => setForm({...form, loja: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-emerald-500 text-sm" placeholder="Ex: Mega Store" /></div>
+                            <div><label className="text-xs font-bold text-slate-400 uppercase">Produto/Serviço</label><input type="text" value={form.produto} onChange={e => setForm({...form, produto: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-emerald-500 text-sm" placeholder="Ex: Tênis Nike" /></div>
+                            <div><label className="text-xs font-bold text-slate-400 uppercase">Brinde/Mimo (Opcional)</label><input type="text" value={form.brinde} onChange={e => setForm({...form, brinde: e.target.value})} className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white mt-1 outline-none focus:border-emerald-500 text-sm" placeholder="Ex: Frete Grátis" /></div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center px-2">
+                            <h3 className="text-sm font-bold text-slate-300">Campanhas Geradas:</h3>
+                            <button onClick={getRandomCampaigns} className="text-xs font-bold text-emerald-400 flex items-center gap-1 hover:text-emerald-300 bg-emerald-950 px-3 py-1.5 rounded-lg border border-emerald-800/80 active:scale-95 transition-all">
+                                <span>🔄</span> Sortear Outras
+                            </button>
+                        </div>
+                        {currentCampaigns.map((template, idx) => (
+                            <div key={idx} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 relative group hover:border-emerald-500/40 transition-colors">
+                                <p className="text-slate-200 text-sm md:text-base leading-relaxed pr-10">{formatMessage(template)}</p>
+                                <button onClick={() => handleCopy(template)} className="absolute top-4 right-4 text-slate-500 hover:text-emerald-400 bg-slate-950 p-2 rounded-lg border border-slate-800 hover:border-emerald-500/50 transition-all active:scale-90" title="Copiar Campanha">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const ModuleBanner = ({ phaseIndex }) => {
+            const themes = [
+                { bg: "from-emerald-950 to-slate-900", border: "border-emerald-500/30", color: "#34d399", title: "Fundamentos de Balcão", path: "M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H21m-4.5 0H12m9 0V11.25a.75.75 0 00-.22-.53l-3.5-3.5a.75.75 0 00-.53-.22H7.25a.75.75 0 00-.53.22l-3.5 3.5a.75.75 0 00-.22.53V21M3 21h4.5m0 0v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21" },
+                { bg: "from-cyan-950 to-slate-900", border: "border-cyan-500/30", color: "#22d3ee", title: "Abordagem Inicial e Conexão", path: "M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0A5.97 5.97 0 006 18.719m12 0a9.094 9.094 0 01-3.741-.479M12 12.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" },
+                { bg: "from-blue-950 to-slate-900", border: "border-blue-500/30", color: "#60a5fa", title: "Descoberta de Necessidades Real", path: "M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" },
+                { bg: "from-indigo-950 to-slate-900", border: "border-indigo-500/30", color: "#818cf8", title: "Objeções de Preço", path: "M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.659A2.25 2.25 0 009.568 3z M6 6h.008v.008H6V6z" },
+                { bg: "from-purple-950 to-slate-900", border: "border-purple-500/30", color: "#c084fc", title: "Comparação com Concorrente", path: "M12 3v18m0-18L6 7.5M12 3l6 4.5M6 7.5L3 13.5h6L6 7.5zm12 0l-3 6h6l-3-6zM3 21h18" },
+                { bg: "from-pink-950 to-slate-900", border: "border-pink-500/30", color: "#f472b6", title: "Condições e Formas de Pagamento", path: "M2.25 8.25h19.5M2.25 9h19.5m-19.5 0H18A2.25 2.25 0 0120.25 11.25v6.75A2.25 2.25 0 0118 20.25H6A2.25 2.25 0 013.75 18v-6.75A2.25 2.25 0 016 9zm3 6h.008v.008H9V15zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" },
+                { bg: "from-rose-950 to-slate-900", border: "border-rose-500/30", color: "#fb7185", title: "Garantia, Suporte e Pós-Venda", path: "M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751A11.959 11.959 0 0112 2.714z" },
+                { bg: "from-amber-950 to-slate-900", border: "border-amber-500/30", color: "#fbbf24", title: "Urgência e Gatilhos de Escassez", path: "M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" },
+                { bg: "from-yellow-950 to-slate-900", border: "border-yellow-500/30", color: "#facc15", title: "Decisão Compartilhada (Esposo/Sócio)", path: "M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" },
+                { bg: "from-teal-950 to-slate-900", border: "border-teal-500/30", color: "#2dd4bf", title: "Prazos e Logística de Entrega", path: "M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25h3c.414 0 .75.336.75.75v4.5a.75.75 0 01-.75.75h-3a.75.75 0 01-.75-.75v-4.5c0-.414.336-.75.75-.75z" },
+                { bg: "from-sky-950 to-slate-900", border: "border-sky-500/30", color: "#38bdf8", title: "Reativação de Clientes Sumidos", path: "M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3" },
+                { bg: "from-violet-950 to-slate-900", border: "border-violet-500/30", color: "#a78bfa", title: "Vendas e Atendimento por WhatsApp", path: "M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" },
+                { bg: "from-fuchsia-950 to-slate-900", border: "border-fuchsia-500/30", color: "#e879f9", title: "Defesa de Margem sem Dar Desconto", path: "M12 6v12m-3-9h6a2.25 2.25 0 010 4.5H9a2.25 2.25 0 000 4.5h6M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+                { bg: "from-orange-950 to-slate-900", border: "border-orange-500/30", color: "#fb923c", title: "Venda Cruzada (Cross-sell e Upsell)", path: "M2.25 18L9 11.25l4.306 4.307a.5.5 0 00.71 0l7.734-7.734M21 7.5H15M21 7.5v6" },
+                { bg: "from-red-950 to-slate-900", border: "border-red-500/30", color: "#f87171", title: "Atendimento a Clientes Indecisos", path: "M12 21a9 9 0 100-18 9 9 0 000 18zm3.75-12.75l-2.25 6-6 2.25 2.25-6 6-2.25z" },
+                { bg: "from-amber-900 to-amber-950", border: "border-amber-400/30", color: "#f59e0b", title: "Gestão de Reclamações e Conflitos", path: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" },
+                { bg: "from-purple-900 to-indigo-950", border: "border-purple-400/30", color: "#a855f7", title: "Vendas VIP e Produtos Premium", path: "M12 3l9 6-9 12L3 9l9-6z M3 9h18 M9 3l3 6 3-6 M9 21l3-12 3 12" },
+                { bg: "from-emerald-900 to-teal-950", border: "border-emerald-400/30", color: "#10b981", title: "Fechamento de Vendas Rápidas", path: "M15.59 14.37a6 6 0 01-5.84 7.38v-3a2 2 0 00-2-2H4.75a6 6 0 017.38-5.84M15 3h6v6M10 14L21 3" },
+                { bg: "from-blue-900 to-cyan-950", border: "border-blue-400/30", color: "#3b82f6", title: "Recuperação de Vendas Perfeita", path: "M12 15a3 3 0 100-6 3 3 0 000 6z M12 21a9 9 0 100-18 9 9 0 000 18z M12 18a6 6 0 100-12 6 6 0 000 12z" },
+                { bg: "from-amber-950 to-yellow-900", border: "border-amber-500/50", color: "#fbbf24", title: "Maestria e Liderança Comercial 👑", path: "M12 3l3.5 6L21 6l-3 12H6L3 6l5.5 3L12 3z" }
+            ];
+
+            const theme = themes[phaseIndex % themes.length];
+
+            return (
+                <div className={`w-full bg-gradient-to-r ${theme.bg} border ${theme.border} rounded-2xl p-4 flex items-center justify-between shadow-lg relative overflow-hidden`}>
+                    <div className="absolute right-0 top-0 bottom-0 w-32 opacity-15 pointer-events-none flex items-center justify-end pr-4">
+                        <svg className="w-24 h-24" fill="none" stroke={theme.color} viewBox="0 0 24 24" strokeWidth="1">
+                            <path strokeLinecap="round" strokeLinejoin="round" d={theme.path} />
+                        </svg>
+                    </div>
+                    <div className="flex items-center gap-3.5 relative z-10">
+                        <div className="w-10 h-10 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center shrink-0 shadow-inner">
+                            <svg className="w-5 h-5" fill="none" stroke={theme.color} viewBox="0 0 24 24" strokeWidth="1.8">
+                                <path strokeLinecap="round" strokeLinejoin="round" d={theme.path} />
+                            </svg>
+                        </div>
+                        <div>
+                            <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-black/40 text-slate-300 border border-white/10">Módulo #{phaseIndex + 1} de 20</span>
+                            <h4 className="text-sm sm:text-base font-extrabold text-white mt-1">{theme.title}</h4>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Simulador = () => {
+            const [userProgress, setUserProgress] = React.useState(() => {
+                const saved = localStorage.getItem('sv_simulador_v3');
+                return saved ? JSON.parse(saved) : { simuladorLevel: 1 };
+            });
+            const [selectedSet, setSelectedSet] = React.useState(userProgress.simuladorLevel - 1);
+            const [showAllSets, setShowAllSets] = React.useState(false);
+            const [currentQ, setCurrentQ] = React.useState(0);
+            const [score, setScore] = React.useState(0);
+            const [selectedOpt, setSelectedOpt] = React.useState(null);
+            const [setCompleted, setSetCompleted] = React.useState(false);
+            const [rankUpInfo, setRankUpInfo] = React.useState(null);
+            
+            // 20 Módulos únicos e curados, 5 questões por módulo (100 cenários no total)
+            const modulesDatabase = [
+                {
+                    moduleTitle: "Fundamentos de Balcão",
+                    questions: [
+                        { q: "O cliente entra parecendo com pressa e procurando algo. Como agir?", opts: [{ text: "Oferecer ajuda imediata e objetiva com um sorriso e postura ágil.", correct: true }, { text: "Esperar ele andar pela loja até pedir ajuda.", correct: false }, { text: "Falar todas as promoções da semana de uma só vez.", correct: false }] },
+                        { q: "O cliente reclama que a loja está com pouca variedade exposta.", opts: [{ text: "Explicar que os destaques estão ali e se oferecer para buscar opções no estoque.", correct: true }, { text: "Concordar e dizer que a gerência não envia novos produtos.", correct: false }, { text: "Indicar outra loja que tenha um estoque maior.", correct: false }] },
+                        { q: "O cliente chega e não responde ao seu 'Bom dia'. Qual a conduta?", opts: [{ text: "Manter a cortesia, dar espaço e ficar atento caso ele faça algum sinal.", correct: true }, { text: "Repetir o 'Bom dia' em tom mais alto até ele responder.", correct: false }, { text: "Deixar de atendê-lo e ir conversar com outro colega.", correct: false }] },
+                        { q: "O cliente pergunta sobre a durabilidade de um produto simples.", opts: [{ text: "Explicar os materiais e cuidados para aumentar a vida útil.", correct: true }, { text: "Garantir que dura para sempre sem cuidado nenhum.", correct: false }, { text: "Dizer que não sabe pois nunca usou aquele item.", correct: false }] },
+                        { q: "Dois clientes entram juntos mas apenas um vai comprar. Como abordar?", opts: [{ text: "Atender a dupla com igual atenção, valorizando a opinião do acompanhante.", correct: true }, { text: "Focar 100% no comprador e ignorar o acompanhante.", correct: false }, { text: "Pedir para o acompanhante esperar do lado de fora.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Abordagem Inicial e Conexão",
+                    questions: [
+                        { q: "Como evitar a resposta 'Só estou dando uma olhadinha'?", opts: [{ text: "Fazer uma pergunta aberta ou comentário leve sobre o item que ele observou.", correct: true }, { text: "Perguntar imediatamente 'Vai levar no cartão ou no Pix?'.", correct: false }, { text: "Perguntar quanto ele pretende gastar hoje.", correct: false }] },
+                        { q: "O cliente respondeu 'Só estou dando uma olhadinha'. O que responder?", opts: [{ text: "'Fique à vontade! Meu nome é X, estou aqui do lado se quiser experimentar.'", correct: true }, { text: "'Tudo bem, mas os melhores produtos vão acabar logo.'", correct: false }, { text: "Ficar ao lado dele sem falar nada observando cada passo.", correct: false }] },
+                        { q: "O cliente entra na loja usando fones de ouvido.", opts: [{ text: "Fazer um aceno simpático e aguardar ele retirar o fone para falar.", correct: true }, { text: "Tocar no ombro do cliente para chamar sua atenção.", correct: false }, { text: "Falar alto até que ele ouça por cima da música.", correct: false }] },
+                        { q: "O cliente é um frequentador antigo e assíduo da loja.", opts: [{ text: "Chamá-lo pelo nome, lembrar de preferências e demonstrar valorização.", correct: true }, { text: "Atendê-lo como se fosse um estranho qualquer.", correct: false }, { text: "Cobrar mais caro porque sabe que ele sempre compra.", correct: false }] },
+                        { q: "Como criar conexão nos primeiros 30 segundos?", opts: [{ text: "Fazer um elogio sincero ou observação contextualizada sem forçar a venda.", correct: true }, { text: "Oferecer o produto mais caro da loja de imediato.", correct: false }, { text: "Contar seus problemas pessoais do dia.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Descoberta de Necessidades Real",
+                    questions: [
+                        { q: "O cliente pede um produto que você não tem no estoque.", opts: [{ text: "Entender qual necessidade aquele produto atende e propor a melhor alternativa.", correct: true }, { text: "Dizer apenas 'não tem' e esperar ele ir embora.", correct: false }, { text: "Tentar vender um produto de categoria totalmente diferente.", correct: false }] },
+                        { q: "Qual tipo de pergunta ajuda a descobrir a verdadeira necessidade?", opts: [{ text: "Perguntas abertas como 'Para qual ocasião você precisa desse item?'.", correct: true }, { text: "Perguntas fechadas como 'Você quer este sim ou não?'.", correct: false }, { text: "Perguntas direcionadas como 'Vai levar o vermelho, né?'.", correct: false }] },
+                        { q: "O cliente quer um presente, mas não sabe o que escolher.", opts: [{ text: "Perguntar sobre o perfil, estilo e gostos da pessoa presenteada.", correct: true }, { text: "Empurrar o produto mais encalhado do estoque.", correct: false }, { text: "Mandar ele perguntar para a pessoa e voltar depois.", correct: false }] },
+                        { q: "Como identificar se o cliente busca preço ou qualidade superior?", opts: [{ text: "Apresentar duas opções contrastantes e observar a reação aos benefícios.", correct: true }, { text: "Perguntar 'Você tem dinheiro para pagar o melhor?'.", correct: false }, { text: "Presumir pela roupa do cliente quanto ele pode gastar.", correct: false }] },
+                        { q: "O cliente quer resolver um problema mas escolheu o produto errado.", opts: [{ text: "Explicar com didática por que aquele não atenderá e indicar o correto.", correct: true }, { text: "Vender o item errado mesmo sabendo que ele voltará irritado.", correct: false }, { text: "Chamar o cliente de leigo de forma irônica.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Objeções de Preço",
+                    questions: [
+                        { q: "O cliente diz: 'Nossa, está muito caro, achei que fosse mais barato.'", opts: [{ text: "Demonstrar o valor agregado e os diferenciais que justificam o investimento.", correct: true }, { text: "Abaixar o preço imediatamente sem critério para não perder a venda.", correct: false }, { text: "Dizer que o cliente não tem orçamento suficiente para comprar ali.", correct: false }] },
+                        { q: "O cliente argumenta: 'Gostei, mas estourou meu orçamento deste mês.'", opts: [{ text: "Sugerir parcelamento facilitado ou uma versão de entrada que caiba no bolso.", correct: true }, { text: "Aconselhar o cliente a fazer um empréstimo bancário urgente.", correct: false }, { text: "Dizer que ele deveria se planejar melhor.", correct: false }] },
+                        { q: "O cliente diz: 'Só levo se você me der 30% de desconto à vista.'", opts: [{ text: "Blindar a margem oferecendo um brinde ou voucher em vez de ceder no preço.", correct: true }, { text: "Aceitar os 30% na hora para bater a meta do dia.", correct: false }, { text: "Tratar o cliente com grosseria por pedir um desconto alto.", correct: false }] },
+                        { q: "O cliente questiona o valor total na hora de passar o cartão.", opts: [{ text: "Reafirmar os benefícios principais e guiar o pagamento de forma tranquila.", correct: true }, { text: "Arrancar o cartão da mão dele para passar logo.", correct: false }, { text: "Rir da hesitação financeira do cliente.", correct: false }] },
+                        { q: "O cliente comenta: 'O frete (ou taxa extra) quebrou minhas pernas.'", opts: [{ text: "Propor dividir o valor da taxa ou incluir um mimo para compensar o frete.", correct: true }, { text: "Culpar a transportadora pelo valor abusivo cobrado.", correct: false }, { text: "Exigir que ele pague o dobro da taxa para compensar.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Comparação com Concorrente",
+                    questions: [
+                        { q: "O cliente diz: 'O concorrente vende pela metade do preço.'", opts: [{ text: "Explicar a superioridade da nossa garantia, suporte e qualidade dos materiais.", correct: true }, { text: "Afirmar que o concorrente vende produtos falsificados.", correct: false }, { text: "Ignorar o comentário e fingir que não ouviu.", correct: false }] },
+                        { q: "O cliente mostra um orçamento 5% menor do vizinho.", opts: [{ text: "Perguntar se o orçamento inclui o mesmo suporte pós-venda que você oferece.", correct: true }, { text: "Dar 10% de desconto sem pensar para roubar a venda.", correct: false }, { text: "Expulsar o cliente da loja por pesquisar preços.", correct: false }] },
+                        { q: "O cliente diz que a marca X da concorrência é mais famosa.", opts: [{ text: "Reconhecer a marca rival, mas focar nas inovações exclusivas do seu produto.", correct: true }, { text: "Falar que a marca famosa é uma porcaria superestimada.", correct: false }, { text: "Concordar que seu produto é inferior e pedir desculpas.", correct: false }] },
+                        { q: "O cliente ameaça: 'Vou comprar no concorrente se não abaixar'.", opts: [{ text: "Manter a postura, reforçar seu valor e oferecer um brinde, não desconto em dinheiro.", correct: true }, { text: "Entrar em desespero e dar o produto a preço de custo.", correct: false }, { text: "Mandar ele ir lá comprar agora mesmo.", correct: false }] },
+                        { q: "O cliente diz que o concorrente entrega no mesmo dia.", opts: [{ text: "Oferecer uma alternativa de retirada rápida ou compensar com frete grátis programado.", correct: true }, { text: "Mentir dizendo que você também entrega hoje (sabendo que não vai).", correct: false }, { text: "Dizer que quem tem pressa come cru.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Condições e Formas de Pagamento",
+                    questions: [
+                        { q: "O cliente quer parcelar em 12x sem juros, mas a loja só faz em 6x.", opts: [{ text: "Explicar as taxas e oferecer um parcelamento misto (entrada Pix + 6x no cartão).", correct: true }, { text: "Fazer em 12x e assumir o prejuízo dos juros sozinho.", correct: false }, { text: "Dizer que ele é pobre por querer parcelar em tantas vezes.", correct: false }] },
+                        { q: "O cartão do cliente foi recusado na maquininha.", opts: [{ text: "Agir com discrição, dizer que foi erro de conexão e sugerir outra forma ou tentar novamente.", correct: true }, { text: "Gritar para a loja toda que o cartão dele não tem limite.", correct: false }, { text: "Tomar o produto da mão dele imediatamente.", correct: false }] },
+                        { q: "O cliente pede para pagar 'fiado' (marcar para o mês que vem).", opts: [{ text: "Negar educadamente usando a política da empresa e sugerir o cartão de crédito.", correct: true }, { text: "Aceitar a promessa boca a boca para não perder o cliente.", correct: false }, { text: "Rir da cara dele e dizer que a loja não é banco.", correct: false }] },
+                        { q: "O cliente só tem dinheiro físico e falta 5 reais para fechar a conta.", opts: [{ text: "Se for autorizado, arredondar o valor (desconto mínimo) para garantir o fechamento à vista.", correct: true }, { text: "Cancelar a venda inteira de R$ 500 por causa de 5 reais.", correct: false }, { text: "Mandar ele ir no caixa eletrônico sacar mais dinheiro.", correct: false }] },
+                        { q: "O cliente quer pagar com cheque de terceiros.", opts: [{ text: "Explicar a regra da loja sobre cheques e oferecer Pix como alternativa segura e imediata.", correct: true }, { text: "Aceitar o cheque sem consultar nenhum documento.", correct: false }, { text: "Rasgar o cheque na frente dele.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Garantia, Suporte e Pós-Venda",
+                    questions: [
+                        { q: "O cliente pergunta o que acontece se o produto quebrar em 1 mês.", opts: [{ text: "Explicar detalhadamente o processo simples de troca e suporte para tranquilizá-lo.", correct: true }, { text: "Dizer 'isso nunca quebra' e mudar de assunto.", correct: false }, { text: "Dizer que o problema passa a ser dele e da fabricante.", correct: false }] },
+                        { q: "O cliente volta furioso com um defeito de fábrica no item.", opts: [{ text: "Ouvir sem interromper, pedir desculpas pelo transtorno e realizar a troca imediata.", correct: true }, { text: "Dizer que ele deve ter quebrado o produto de propósito.", correct: false }, { text: "Mandar ele ligar para o 0800 da marca e não voltar mais.", correct: false }] },
+                        { q: "O cliente quer trocar um presente, mas não tem a nota fiscal.", opts: [{ text: "Localizar a venda no sistema (pelo CPF/data) e flexibilizar a troca para fidelizar.", correct: true }, { text: "Recusar a troca terminantemente sem tentar ajudar.", correct: false }, { text: "Cobrar uma taxa extra para realizar a troca.", correct: false }] },
+                        { q: "Como agregar valor usando o pós-venda antes do fechamento?", opts: [{ text: "Lembrar o cliente de que ele terá uma linha direta com você para qualquer dúvida.", correct: true }, { text: "Dizer que o pós-venda é feito por robôs na internet.", correct: false }, { text: "Dizer que depois que passar o cartão, não quer mais vê-lo.", correct: false }] },
+                        { q: "O cliente liga reclamando que não sabe usar o produto complexo.", opts: [{ text: "Agendar uma videochamada rápida ou mandar um vídeo tutorial explicativo.", correct: true }, { text: "Dizer que ele tem que ler o manual e desligar.", correct: false }, { text: "Oferecer reembolso para não ter que explicar.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Urgência e Gatilhos de Escassez",
+                    questions: [
+                        { q: "O cliente diz 'Vou pensar e volto amanhã'. Como usar escassez ética?", opts: [{ text: "Avisar que restam poucas unidades e não é possível garantir o mesmo preço amanhã.", correct: true }, { text: "Mentir que a loja vai fechar permanentemente amanhã.", correct: false }, { text: "Deixar ele ir sem falar absolutamente nada.", correct: false }] },
+                        { q: "A promoção real acaba hoje. Como informar sem parecer chato?", opts: [{ text: "Alertar como um benefício amigo: 'Quero que você economize, essa tabela vira hoje'.", correct: true }, { text: "Gritar que ele vai perder dinheiro se for burro.", correct: false }, { text: "Omitir a informação e deixar ele pagar mais caro amanhã.", correct: false }] },
+                        { q: "O estoque está acabando rápido. Qual a melhor abordagem?", opts: [{ text: "Mostrar o sistema com o número exato de peças restantes para criar urgência real.", correct: true }, { text: "Dizer que tem muito no estoque, ele pode voltar ano que vem.", correct: false }, { text: "Esconder as últimas peças para criar pânico.", correct: false }] },
+                        { q: "O cliente pede para reservar um item concorrido até o fim do dia sem pagar.", opts: [{ text: "Explicar que o sistema só segura com sinal, garantindo o compromisso de ambas as partes.", correct: true }, { text: "Reservar sem garantias e perder a venda para outro cliente.", correct: false }, { text: "Brigar com ele por não ter dinheiro na hora.", correct: false }] },
+                        { q: "Como usar gatilho de novidade (exclusividade)?", opts: [{ text: "Informar que ele é um dos primeiros a ver o lote novo recém-chegado.", correct: true }, { text: "Dizer que o produto é resto de estoque do ano passado.", correct: false }, { text: "Tratar a novidade como algo banal e sem importância.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Decisão Compartilhada (Esposo/Sócio)",
+                    questions: [
+                        { q: "O cliente diz: 'Preciso falar com minha esposa(o) antes de comprar'.", opts: [{ text: "Concordar, resumir os benefícios para ele repassar e perguntar se ela teria alguma objeção.", correct: true }, { text: "Dizer 'quem manda na casa é você, fecha logo isso'.", correct: false }, { text: "Desistir da venda e jogar o contato fora.", correct: false }] },
+                        { q: "O casal está na loja e discorda sobre qual modelo levar.", opts: [{ text: "Atuar como mediador, mostrando um terceiro modelo que una as preferências de ambos.", correct: true }, { text: "Tomar partido e concordar com o mais autoritário.", correct: false }, { text: "Ficar calado assistindo a discussão até irem embora.", correct: false }] },
+                        { q: "O sócio do cliente exigiu um preço menor por telefone.", opts: [{ text: "Pedir para falar com o sócio e apresentar o valor agregado que o primeiro cliente já entendeu.", correct: true }, { text: "Dar o desconto absurdo só porque o chefe dele mandou.", correct: false }, { text: "Dizer que o sócio não entende nada do negócio.", correct: false }] },
+                        { q: "Como facilitar a decisão quando o cliente precisa de aprovação externa?", opts: [{ text: "Fornecer material de apoio (PDF, foto, resumo técnico) para ele defender a compra.", correct: true }, { text: "Mandar ele ligar agora mesmo sob pressão.", correct: false }, { text: "Achar que é desculpa esfarrapada e ignorar.", correct: false }] },
+                        { q: "O marido quer o produto mais barato, a esposa quer o premium.", opts: [{ text: "Destacar o custo-benefício de longo prazo do premium, validando o desejo de durabilidade.", correct: true }, { text: "Vender o barato para evitar atritos na hora.", correct: false }, { text: "Falar para a esposa pagar a diferença do próprio bolso.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Prazos e Logística de Entrega",
+                    questions: [
+                        { q: "O cliente exige entrega hoje, mas a logística só pode amanhã.", opts: [{ text: "Ser transparente, prometer para amanhã de manhã e garantir a qualidade da entrega.", correct: true }, { text: "Prometer para hoje e deixar o cliente esperando frustrado.", correct: false }, { text: "Mandar o cliente levar o produto pesado nas costas.", correct: false }] },
+                        { q: "O produto encomendado vai atrasar 2 dias da data prevista.", opts: [{ text: "Avisar o cliente antes do prazo vencer, pedir desculpas e oferecer um pequeno brinde compensatório.", correct: true }, { text: "Esconder o atraso e esperar ele ligar furioso reclamando.", correct: false }, { text: "Culpar o governo pelo atraso na frente do cliente.", correct: false }] },
+                        { q: "O cliente acha o frete muito caro.", opts: [{ text: "Explicar que o frete inclui seguro contra danos e entrega expressa garantida.", correct: true }, { text: "Dizer que a transportadora que rouba dinheiro.", correct: false }, { text: "Mandar ele vir buscar de bicicleta.", correct: false }] },
+                        { q: "O cliente pergunta como rastrear o pedido.", opts: [{ text: "Explicar passo a passo, enviar o link direto e se colocar à disposição para atualizações.", correct: true }, { text: "Dizer 'olha no seu email que deve tá lá'.", correct: false }, { text: "Não enviar código nenhum de rastreio.", correct: false }] },
+                        { q: "Produto chegou com a embalagem um pouco amassada (mas intacto dentro).", opts: [{ text: "Oferecer a devolução sem custo caso ele não se sinta confortável, demonstrando segurança.", correct: true }, { text: "Dizer que embalagem vai pro lixo de qualquer jeito.", correct: false }, { text: "Ignorar a queixa do cliente.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Reativação de Clientes Sumidos",
+                    questions: [
+                        { q: "Você vai mandar mensagem para um cliente que comprou há 6 meses.", opts: [{ text: "Focar em novidades: 'Lembrei de você, chegou um modelo que é a sua cara!'.", correct: true }, { text: "Cobrar: 'Você sumiu, não vai comprar mais nada?'.", correct: false }, { text: "Mandar um panfleto digital genérico e mudo.", correct: false }] },
+                        { q: "O cliente VIP deixou de frequentar a loja recentemente.", opts: [{ text: "Fazer um contato pessoal (ligação) perguntando como ele está e se houve algum problema.", correct: true }, { text: "Apagar o cadastro dele do sistema por inatividade.", correct: false }, { text: "Mandar mensagem automática de robô.", correct: false }] },
+                        { q: "O cliente sumiu após pedir um orçamento alto.", opts: [{ text: "Perguntar se o projeto foi pausado e se ele precisa de ajuda para repensar escopos menores.", correct: true }, { text: "Gritar 'Vai fechar ou não vai?' no WhatsApp.", correct: false }, { text: "Assumir que ele achou caro e nunca mais falar com ele.", correct: false }] },
+                        { q: "Como usar um 'brinde' para reativar um cliente sumido?", opts: [{ text: "Oferecer uma revisão, limpeza ou bônus gratuito para trazê-lo de volta à loja física.", correct: true }, { text: "Obrigar ele a gastar 1000 reais para ganhar um chaveiro.", correct: false }, { text: "Prometer um brinde que não existe.", correct: false }] },
+                        { q: "O cliente respondeu que no momento está sem dinheiro.", opts: [{ text: "Agradecer a resposta, manter a porta aberta e perguntar quando seria ideal voltar a falar.", correct: true }, { text: "Bloquear o contato dele.", correct: false }, { text: "Insistir e tentar vender a força.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Vendas e Atendimento por WhatsApp",
+                    questions: [
+                        { q: "O cliente manda mensagem 23h da noite querendo comprar.", opts: [{ text: "Ter uma mensagem automática educada de ausência e responder com entusiasmo logo cedo.", correct: true }, { text: "Ignorar a mensagem automática e responder no dia seguinte com grosseria.", correct: false }, { text: "Xingar o cliente por mandar mensagem tarde.", correct: false }] },
+                        { q: "O cliente pede 'Manda catálogo' secamente.", opts: [{ text: "Enviar o catálogo, mas perguntar o que exatamente ele busca para direcionar o atendimento.", correct: true }, { text: "Enviar um PDF de 100 páginas e não falar mais nada.", correct: false }, { text: "Responder apenas com 'Não temos'.", correct: false }] },
+                        { q: "O cliente visualizou o áudio com a proposta e não respondeu (Vácuo).", opts: [{ text: "Usar o Anti-Vácuo Amigável: 'Oi! O preço pesou ou surgiu alguma dúvida técnica?'.", correct: true }, { text: "Mandar 15 pontos de interrogação seguidos.", correct: false }, { text: "Apagar a mensagem para ele perceber.", correct: false }] },
+                        { q: "Como passar credibilidade em áudios de venda?", opts: [{ text: "Falar com sorriso na voz, ritmo calmo e focar na solução (máximo 1 minuto).", correct: true }, { text: "Mandar áudio de 5 minutos enrolando.", correct: false }, { text: "Falar baixo e rápido parecendo sem vontade.", correct: false }] },
+                        { q: "O cliente pede desconto excessivo direto no WhatsApp.", opts: [{ text: "Usar texto claro: oferecer bônus agregado ou parcelamento em vez de baixar o valor.", correct: true }, { text: "Dar o desconto sem tentar negociar.", correct: false }, { text: "Deixar ele no vácuo como punição.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Defesa de Margem sem Dar Desconto",
+                    questions: [
+                        { q: "O cliente pede desconto logo na primeira frase do atendimento.", opts: [{ text: "Sorrir e dizer: 'Vamos escolher o produto certo primeiro, depois garanto a melhor condição!'.", correct: true }, { text: "Dizer secamente que a loja não trabalha com descontos.", correct: false }, { text: "Dar 20% logo de cara.", correct: false }] },
+                        { q: "A venda está quase certa, mas ele pede 'um chorinho' final.", opts: [{ text: "Em vez de reduzir o preço, dar frete grátis ou um acessório barato como 'Mimo'.", correct: true }, { text: "Quebrar sua comissão e dar 10% de desconto.", correct: false }, { text: "Brigar por causa do pedido final.", correct: false }] },
+                        { q: "O cliente compara seu serviço Premium com um amador barato.", opts: [{ text: "Focar na ausência de dor de cabeça e retrabalho que o seu Premium oferece.", correct: true }, { text: "Baixar o preço do Premium para igualar ao amador.", correct: false }, { text: "Xingar o serviço do amador abertamente.", correct: false }] },
+                        { q: "Como justificar um preço que não tem margem de negociação?", opts: [{ text: "Destacar os materiais nobres e a garantia estendida que o preço de tabela já inclui.", correct: true }, { text: "Dizer que o chefe não deixa abaixar.", correct: false }, { text: "Dizer que não sabe por que é caro.", correct: false }] },
+                        { q: "O cliente insiste: 'Dinheiro na mão, faz por quanto?'", opts: [{ text: "Oferecer a taxa do cartão em forma de 'voucher' para a próxima compra dele.", correct: true }, { text: "Entregar o lucro inteiro da loja.", correct: false }, { text: "Pegar o dinheiro dele e depois dizer que faltou.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Venda Cruzada (Cross-sell e Upsell)",
+                    questions: [
+                        { q: "O cliente comprou um celular (Produto Principal). Como fazer Cross-sell?", opts: [{ text: "Oferecer a capinha e película dizendo: 'Vamos já proteger ele para não correr risco?'.", correct: true }, { text: "Tentar vender uma geladeira junto.", correct: false }, { text: "Finalizar a compra rápido sem oferecer acessórios.", correct: false }] },
+                        { q: "O cliente quer o modelo básico. Como tentar um Upsell?", opts: [{ text: "Mostrar o intermediário dizendo: 'Por uma diferença pequena mensal, você leva o dobro de memória'.", correct: true }, { text: "Empurrar o modelo mais caro ofendendo o básico.", correct: false }, { text: "Esconder o modelo básico.", correct: false }] },
+                        { q: "Qual o melhor momento para oferecer um produto adicional?", opts: [{ text: "Logo após o cliente dizer o primeiro 'Sim' para o item principal, mas antes de ir ao caixa.", correct: true }, { text: "Assim que ele pisar na loja.", correct: false }, { text: "Depois que ele já passou o cartão e guardou a carteira.", correct: false }] },
+                        { q: "O cliente recusou o produto adicional.", opts: [{ text: "Aceitar com naturalidade e seguir com a venda principal feliz e sem pressão.", correct: true }, { text: "Ficar de cara fechada e atender mal o resto da venda.", correct: false }, { text: "Insistir mais 5 vezes bloqueando a passagem dele.", correct: false }] },
+                        { q: "Como treinar a equipe para vender kits (combos)?", opts: [{ text: "Mostrar que kits geram economia para o cliente e aumentam o ticket médio (Ganha-Ganha).", correct: true }, { text: "Obrigar a empurrar kits sob ameaça de demissão.", correct: false }, { text: "Deixar cada um vender como quiser sem padrão.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Atendimento a Clientes Indecisos",
+                    questions: [
+                        { q: "O cliente está em dúvida entre 4 modelos diferentes.", opts: [{ text: "Guardar 2 modelos, focando apenas nos 2 que ele demonstrou mais interesse para facilitar.", correct: true }, { text: "Trazer mais 5 modelos para ele ver.", correct: false }, { text: "Ficar esperando de braços cruzados ele decidir.", correct: false }] },
+                        { q: "O cliente diz 'Estou em dúvida se levo hoje ou mês que vem'.", opts: [{ text: "Reforçar os benefícios de ter o problema resolvido hoje mesmo.", correct: true }, { text: "Dizer para ele levar mês que vem mesmo.", correct: false }, { text: "Pressionar rudemente exigindo a compra hoje.", correct: false }] },
+                        { q: "O cliente indeciso pergunta 'O que você acha melhor?'.", opts: [{ text: "Assumir a liderança e indicar o melhor para o perfil dele com confiança.", correct: true }, { text: "Responder 'Tanto faz, os dois são iguais'.", correct: false }, { text: "Dizer que não pode dar opinião.", correct: false }] },
+                        { q: "O cliente está travado com medo de se arrepender.", opts: [{ text: "Apresentar a política de trocas facilitada para remover o risco da decisão.", correct: true }, { text: "Dizer que ele não pode se arrepender.", correct: false }, { text: "Rir do medo bobo dele.", correct: false }] },
+                        { q: "Como lidar com a ansiedade da indecisão do cliente?", opts: [{ text: "Demonstrar paciência, empatia e guiar a venda em pequenos passos.", correct: true }, { text: "Demonstrar pressa olhando para o relógio.", correct: false }, { text: "Abandonar o cliente no corredor.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Gestão de Reclamações e Conflitos",
+                    questions: [
+                        { q: "O cliente entra gritando na loja por um erro da entrega.", opts: [{ text: "Acalmar o tom de voz, isolá-lo positivamente do salão e dizer 'Eu vou resolver isso para o senhor'.", correct: true }, { text: "Gritar mais alto que ele para impor respeito.", correct: false }, { text: "Chamar a segurança imediatamente.", correct: false }] },
+                        { q: "O erro realmente foi da loja (atraso feio). O que fazer?", opts: [{ text: "Assumir a responsabilidade sem culpar terceiros e aplicar a solução imediata (ex: estorno ou troca rápida).", correct: true }, { text: "Culpar o colega de trabalho ausente.", correct: false }, { text: "Tentar provar que o cliente também errou.", correct: false }] },
+                        { q: "O cliente exige uma quebra de regra impossível (ex: troca de peça usada).", opts: [{ text: "Explicar a política com firmeza, mas oferecer um desconto de reparo ou benefício futuro.", correct: true }, { text: "Quebrar a regra e tomar prejuízo da própria comissão.", correct: false }, { text: "Rir da cara dele e mandar embora.", correct: false }] },
+                        { q: "Como evitar que uma reclamação vire um review negativo no Google?", opts: [{ text: "Surpreender na resolução (overdelivering) transformando a falha em fidelização.", correct: true }, { text: "Ameaçar processar o cliente se ele postar.", correct: false }, { text: "Implorar chorando para ele não postar.", correct: false }] },
+                        { q: "O cliente usa palavras ofensivas ao reclamar.", opts: [{ text: "Manter postura profissional inflexível e solicitar respeito mutuo para prosseguir a ajuda.", correct: true }, { text: "Xingar de volta com as mesmas palavras.", correct: false }, { text: "Chorar na frente do cliente.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Vendas VIP e Produtos Premium",
+                    questions: [
+                        { q: "Como abordar um cliente no setor de itens Premium (Alto Ticket)?", opts: [{ text: "Apresentar-se de forma elegante e focar em exclusividade e experiência.", correct: true }, { text: "Gritar 'Olha a promoção barata!'.", correct: false }, { text: "Esconder o preço por medo dele achar caro.", correct: false }] },
+                        { q: "O cliente Premium pede um desconto agressivo.", opts: [{ text: "Preservar o valor do item, explicando que a exclusividade impede descontos tabelados.", correct: true }, { text: "Dar o desconto parecendo desesperado.", correct: false }, { text: "Tratar com desdém o pedido.", correct: false }] },
+                        { q: "Qual a melhor postura corporal ao vender produtos de luxo?", opts: [{ text: "Postura ereta, fala pausada, escuta ativa e manuseio do produto com extrema delicadeza.", correct: true }, { text: "Jogar o produto no balcão de qualquer jeito.", correct: false }, { text: "Ficar escorado na parede mascando chiclete.", correct: false }] },
+                        { q: "O cliente Premium quer atendimento personalizado via WhatsApp.", opts: [{ text: "Designar um 'Concierge' (atendimento VIP) com respostas rápidas e curadoria especial.", correct: true }, { text: "Mandar ele entrar no site e comprar sozinho.", correct: false }, { text: "Enviar SPAM diário até ele bloquear.", correct: false }] },
+                        { q: "Como apresentar o preço de um item de 15 mil reais?", opts: [{ text: "Falar o valor com naturalidade, sem gaguejar, após criar todo o desejo e valor percebido.", correct: true }, { text: "Falar 'infelizmente custa 15 mil'.", correct: false }, { text: "Dizer rápido e mudar de assunto.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Fechamento de Vendas Rápidas",
+                    questions: [
+                        { q: "O cliente já disse que quer levar. O que você faz?", opts: [{ text: "Parar de vender! Confirmar os dados e guiar direto para o pagamento de forma fluida.", correct: true }, { text: "Continuar falando dos benefícios por mais 10 minutos.", correct: false }, { text: "Começar a falar dos defeitos do produto.", correct: false }] },
+                        { q: "Qual a melhor frase de fechamento após contornar objeções?", opts: [{ text: "'Ficou claro para o senhor? Como prefere realizar o pagamento, Pix ou Cartão?'.", correct: true }, { text: "'Vai querer ou não vai?'.", correct: false }, { text: "'Espero que um dia você compre'.", correct: false }] },
+                        { q: "O cliente concorda com a cabeça enquanto você fala do preço.", opts: [{ text: "Assumir a venda (Fechamento Presumido) e pegar o produto para empacotar.", correct: true }, { text: "Perguntar 'você tem certeza absoluta?'", correct: false }, { text: "Ficar esperando ele implorar para pagar.", correct: false }] },
+                        { q: "O tempo de almoço do cliente está acabando.", opts: [{ text: "Acelerar o processo burocrático e garantir que ele saia no prazo prometido.", correct: true }, { text: "Fazer perguntas longas e enrolar.", correct: false }, { text: "Mandar ele voltar depois do expediente.", correct: false }] },
+                        { q: "Como agilizar o processo de caixa para não perder o impulso?", opts: [{ text: "Ter a maquininha ou tablet em mãos, evitando filas e atrito desnecessário.", correct: true }, { text: "Mandar ele enfrentar uma fila de 20 minutos.", correct: false }, { text: "Pedir para ele ir sacar dinheiro no banco.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Recuperação de Vendas Perfeita",
+                    questions: [
+                        { q: "O cliente desistiu no caixa pois esqueceu a carteira.", opts: [{ text: "Oferecer segurar o produto por 2h ou enviar link de pagamento via WhatsApp (Pix/Cartão virtual).", correct: true }, { text: "Guardar o produto no estoque rapidamente desapontado.", correct: false }, { text: "Achar que ele mentiu e tratá-lo mal.", correct: false }] },
+                        { q: "O cliente cancelou o pedido de entrega no dia seguinte.", opts: [{ text: "Ligar para entender o motivo (sem pressão) e tentar reverter oferecendo uma solução.", correct: true }, { text: "Xingar o cliente por mensagem.", correct: false }, { text: "Cancelar direto sem investigar o motivo.", correct: false }] },
+                        { q: "O lead frio (não responde há semanas) entra em contato novamente.", opts: [{ text: "Retomar o atendimento de onde parou com energia alta, sem cobrar pelo sumiço.", correct: true }, { text: "Dizer: 'Ah, lembrou que eu existo?'.", correct: false }, { text: "Aumentar o preço como vingança.", correct: false }] },
+                        { q: "O cliente achou o produto na internet mais barato no momento do pagamento.", opts: [{ text: "Usar a calculadora antidesconto: bater a diferença oferecendo entrega grátis e mimo imediato.", correct: true }, { text: "Expulsar da loja.", correct: false }, { text: "Desistir da venda instantaneamente.", correct: false }] },
+                        { q: "Como documentar uma venda perdida para recuperação futura?", opts: [{ text: "Anotar o CRM com motivo (Preço, Concorrente) para enviar uma oferta matadora no mês seguinte.", correct: true }, { text: "Anotar em papel e jogar no lixo.", correct: false }, { text: "Gravar na memória e esquecer.", correct: false }] }
+                    ]
+                },
+                {
+                    moduleTitle: "Maestria e Liderança Comercial 👑",
+                    questions: [
+                        { q: "Um vendedor novato está perdendo vendas por falar demais.", opts: [{ text: "Dar feedback construtivo no reservado, ensinando a técnica de escuta ativa e fechamento.", correct: true }, { text: "Humilhá-lo na frente dos clientes.", correct: false }, { text: "Deixar ele perder vendas sem ajudar.", correct: false }] },
+                        { q: "A meta do mês está longe de ser batida nos últimos 5 dias.", opts: [{ text: "Usar o Radar de Sumidos, focar em carteira inativa e Upsell em todas as vendas diárias.", correct: true }, { text: "Cruzar os braços e culpar a economia.", correct: false }, { text: "Abaixa o preço de tudo gerando prejuízo.", correct: false }] },
+                        { q: "Como manter a equipe motivada após dias ruins?", opts: [{ text: "Mostrar o 'Painel de Lucro Salvo', celebrar pequenas vitórias e ajustar os roteiros de abordagem.", correct: true }, { text: "Ameaçar demissão coletiva.", correct: false }, { text: "Dizer que a culpa é do marketing ruim.", correct: false }] },
+                        { q: "O cliente elogia seu atendimento diferenciado.", opts: [{ text: "Agradecer, pedir uma indicação (networking) e salvar o contato para futuras ações exclusivas.", correct: true }, { text: "Ficar arrogante e parar de dar atenção.", correct: false }, { text: "Dizer 'eu sei, sou o melhor'.", correct: false }] },
+                        { q: "O que define um Mestre Supremo de Vendas no balcão?", opts: [{ text: "Saber que venda é relacionamento e solução de dores, não apenas empurrar produtos.", correct: true }, { text: "Ser o que mais fala e grita na loja.", correct: false }, { text: "Enganar as pessoas com lábia.", correct: false }] }
+                    ]
+                }
+            ];
+
+            const getModuleData = (index) => {
+                if (index < modulesDatabase.length) {
+                    return modulesDatabase[index];
+                }
+                return modulesDatabase[0]; // Fallback preventivo
+            };
+
+            const currentModule = React.useMemo(() => getModuleData(selectedSet), [selectedSet]);
+
+            const getRankTitle = (level) => {
+                if (level >= 20) return { title: "Mestre Supremo de Vendas 👑", color: "text-amber-400 bg-amber-950 border-amber-500" };
+                if (level >= 17) return { title: "Especialista em Negociação 🔥", color: "text-purple-400 bg-purple-950 border-purple-500" };
+                if (level >= 13) return { title: "Fechador de Balcão 💼", color: "text-emerald-400 bg-emerald-950 border-emerald-500" };
+                if (level >= 9)  return { title: "Contornador de Objeções 🛡️", color: "text-cyan-400 bg-cyan-950 border-cyan-500" };
+                if (level >= 5)  return { title: "Recuperador Estratégico 🎯", color: "text-blue-400 bg-blue-950 border-blue-500" };
+                if (level >= 2)  return { title: "Atendente Atento ⚡", color: "text-indigo-400 bg-indigo-950 border-indigo-500" };
+                return { title: "Iniciante no Balcão 🌱", color: "text-slate-300 bg-slate-800 border-slate-700" };
+            };
+
+            const rank = getRankTitle(userProgress.simuladorLevel);
+
+            const handleAnswer = (isCorrect, idx) => {
+                setSelectedOpt(idx);
+                if (isCorrect) setScore(score + 1);
+            };
+
+            const handleNextQuestion = () => {
+                if (currentQ < currentModule.questions.length - 1) {
+                    setCurrentQ(currentQ + 1);
+                    setSelectedOpt(null);
+                } else {
+                    setSetCompleted(true);
+                    if (score >= 3 && selectedSet + 1 === userProgress.simuladorLevel && userProgress.simuladorLevel < 20) {
+                        const newLevel = userProgress.simuladorLevel + 1;
+                        const newProgress = { ...userProgress, simuladorLevel: newLevel };
+                        setUserProgress(newProgress);
+                        localStorage.setItem('sv_simulador_v3', JSON.stringify(newProgress));
+                        
+                        const oldRank = getRankTitle(userProgress.simuladorLevel);
+                        const newRank = getRankTitle(newLevel);
+                        if (oldRank.title !== newRank.title) {
+                            setRankUpInfo(newRank);
+                        }
+                    }
+                }
+            };
+
+            const Confetti = () => {
+                if (!setCompleted || score < 3) return null;
+                const pieces = rankUpInfo ? 180 : 100;
+                return (
+                    <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">
+                        {Array.from({ length: pieces }).map((_, i) => (
+                            <div key={i} className={`absolute w-2 h-2 rounded-sm ${['bg-amber-400', 'bg-emerald-400', 'bg-cyan-400', 'bg-rose-400'][Math.floor(Math.random() * 4)]}`} style={{
+                                left: `${Math.random() * 100}%`,
+                                top: `-20px`,
+                                animation: `confetti-fall ${Math.random() * 2 + 2}s linear forwards`,
+                                animationDelay: `${Math.random() * 0.5}s`
+                            }} />
+                        ))}
+                        <style>{`
+                            @keyframes confetti-fall { 
+                                0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                                80% { opacity: 1; }
+                                100% { transform: translateY(150vh) rotate(720deg); opacity: 0; display: none; } 
+                            }
+                        `}</style>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="space-y-6 relative">
+                    <Confetti />
+                    
+                    <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+                                {userProgress.simuladorLevel}
+                            </div>
+                            <div>
+                                <span className="text-xs font-bold text-slate-400">Fase Atual / Patente</span>
+                                <h3 className="text-sm sm:text-base font-extrabold text-white mt-0.5">{rank.title}</h3>
+                            </div>
+                        </div>
+                        <button onClick={() => setShowAllSets(!showAllSets)} className="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-3 py-2 rounded-xl active:scale-95 transition-all">
+                            {showAllSets ? 'Ocultar Mapa ▲' : 'Acessar Todas as Fases (1 ao 20) ▼'}
+                        </button>
+                    </div>
+
+                    {showAllSets && (
+                        <div className="grid grid-cols-4 sm:grid-cols-10 gap-2 p-4 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            {Array.from({ length: 20 }).map((_, idx) => (
+                                <button key={idx} onClick={() => { setSelectedSet(idx); setCurrentQ(0); setScore(0); setSelectedOpt(null); setSetCompleted(false); setRankUpInfo(null); setShowAllSets(false); }} disabled={idx >= userProgress.simuladorLevel} className={`p-2.5 text-xs font-bold rounded-lg border flex flex-col items-center gap-1 transition-all ${idx === selectedSet ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md' : idx < userProgress.simuladorLevel ? 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700' : 'bg-slate-950 text-slate-700 border-slate-900 cursor-not-allowed'}`}>
+                                    <span>#{idx + 1}</span>
+                                    <span className="text-[9px] opacity-75">{idx < userProgress.simuladorLevel ? '✔' : idx === userProgress.simuladorLevel ? '▶' : '🔒'}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {!setCompleted ? (
+                        <div className="space-y-4">
+                            <ModuleBanner phaseIndex={selectedSet} />
+                            
+                            <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
+                                <div className="flex justify-between items-center bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                    <span className="text-emerald-400 font-black text-xs uppercase tracking-widest">Treinamento Ativo</span>
+                                    <span className="text-slate-300 text-xs font-bold">Desafio {currentQ + 1} de {currentModule.questions.length}</span>
+                                </div>
+                                <h3 className="text-base sm:text-xl font-black text-white leading-relaxed">{currentModule.questions[currentQ].q}</h3>
+                                <div className="space-y-3">
+                                    {currentModule.questions[currentQ].opts.map((opt, idx) => (
+                                        <button key={idx} disabled={selectedOpt !== null} onClick={() => handleAnswer(opt.correct, idx)} className={`w-full p-4 rounded-2xl border text-left text-sm transition-all flex items-start gap-3 ${selectedOpt !== null ? (opt.correct ? "bg-emerald-950 border-emerald-500 text-emerald-300 shadow-lg shadow-emerald-950" : selectedOpt === idx ? "bg-rose-950 border-rose-500 text-rose-300 shadow-lg" : "bg-slate-950 border-slate-900 text-slate-600 opacity-50") : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600"}`}>
+                                            <span className="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-bold shrink-0">{['A','B','C'][idx]}</span>
+                                            <span className="leading-relaxed font-medium">{opt.text}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                {selectedOpt !== null && (
+                                    <div className="pt-4 flex justify-end">
+                                        <button onClick={handleNextQuestion} className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black py-3 px-8 rounded-xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all">Próximo Desafio ▶</button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-10 text-center space-y-6 shadow-xl">
+                            <div className="text-6xl">{score >= 4 ? '🏆' : score >= 3 ? '👍' : '⚠️'}</div>
+                            <h3 className="text-2xl font-black text-white">Módulo #{selectedSet + 1} Concluído</h3>
+                            <p className="text-lg text-slate-300">Sua pontuação: <strong className={score >= 3 ? "text-emerald-400" : "text-rose-400"}>{score} de 5</strong></p>
+                            
+                            {rankUpInfo && (
+                                <div className="bg-amber-950/80 border border-amber-500 p-5 rounded-2xl animate-pulse shadow-2xl">
+                                    <h4 className="text-amber-400 font-black text-lg">🎉 NOVA PATENTE ALCANÇADA!</h4>
+                                    <p className="text-white font-bold mt-1">{rankUpInfo.title}</p>
+                                </div>
+                            )}
+
+                            {selectedSet === 19 && score >= 3 && (
+                                <div className="bg-gradient-to-r from-amber-900/40 to-yellow-900/40 border border-amber-500/50 p-6 rounded-2xl shadow-lg mt-4 transform hover:scale-105 transition-all">
+                                    <h4 className="text-xl sm:text-2xl font-black text-amber-400 mb-2">🏆 Parabéns, Lenda!</h4>
+                                    <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+                                        Você zerou o Simulador e agora é oficialmente um <strong className="text-amber-400 uppercase">Mestre Supremo de Vendas 👑</strong>!
+                                    </p>
+                                    <p className="text-slate-400 mt-3 text-xs sm:text-sm font-medium">
+                                        Lembre-se: o aprendizado nunca para. Jogue os módulos sempre que desejar, pois quanto mais você praticar, mais fera e imbatível nas vendas você se tornará!
+                                    </p>
+                                </div>
+                            )}
+
+                            <button onClick={() => { setCurrentQ(0); setScore(0); setSelectedOpt(null); setSetCompleted(false); setRankUpInfo(null); if(score>=3 && selectedSet<19) setSelectedSet(selectedSet+1); }} className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black py-3.5 px-8 rounded-xl shadow-lg active:scale-95 w-full sm:w-auto transition-all">
+                                {score >= 3 ? (selectedSet < 19 ? "Avançar Próxima Fase ▶" : "Repetir Fase Final") : "Tentar Novamente 🔄"}
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = React.useState('dashboard');
+
+            React.useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const tab = params.get('tab');
+                if (tab && ['dashboard', 'antivacuo', 'calculadora', 'radarsumidos', 'simulador'].includes(tab)) {
+                    setActiveTab(tab);
+                }
+            }, []);
+
+            return (
+                <div className="min-h-screen pb-24 sm:pb-8 flex justify-center">
+                    <div className="w-full max-w-2xl px-4 pt-8">
+                        
+                        <header className="mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h1 className="text-2xl font-black text-white flex items-center justify-center sm:justify-start gap-2">
+                                    <span className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 shadow-md">
+                                        <Icons.BrandRadar />
+                                    </span>
+                                    Radar de Recompra
+                                </h1>
+                                <p className="text-sm text-slate-400 mt-1 font-medium">Ferramentas de Resgate Ativo</p>
+                            </div>
+                        </header>
+
+                        <div className="hidden sm:flex bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-1.5 rounded-2xl mb-8 shadow-xl">
+                            <button onClick={() => setActiveTab('dashboard')} className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'dashboard' ? 'bg-slate-800 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>Painel</button>
+                            <button onClick={() => setActiveTab('antivacuo')} className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'antivacuo' ? 'bg-cyan-500/20 text-cyan-400 shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>Anti-Vácuo</button>
+                            <button onClick={() => setActiveTab('calculadora')} className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'calculadora' ? 'bg-rose-500/20 text-rose-400 shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>Calc. Anti-Desconto</button>
+                            <button onClick={() => setActiveTab('radarsumidos')} className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'radarsumidos' ? 'bg-emerald-500/20 text-emerald-400 shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>Radar</button>
+                            <button onClick={() => setActiveTab('simulador')} className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs font-bold transition-all ${activeTab === 'simulador' ? 'bg-purple-500/20 text-purple-400 shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>Treinar</button>
+                        </div>
+
+                        <main>
+                            {activeTab === 'dashboard' && <Dashboard changeTab={setActiveTab} />}
+                            {activeTab === 'antivacuo' && <AntiVacuo />}
+                            {activeTab === 'calculadora' && <Calculadora />}
+                            {activeTab === 'radarsumidos' && <RadarSumidos />}
+                            {activeTab === 'simulador' && <Simulador />}
+                        </main>
+
+                    </div>
+
+                    <div className="sm:hidden fixed bottom-4 left-4 right-4 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl p-1.5 flex justify-between z-40 shadow-2xl">
+                        <button onClick={() => setActiveTab('dashboard')} className={`flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${activeTab === 'dashboard' ? 'text-white bg-slate-800' : 'text-slate-500'}`}><Icons.ChartUp /><span className="text-[9px] font-bold mt-1">Painel</span></button>
+                        <button onClick={() => setActiveTab('antivacuo')} className={`flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${activeTab === 'antivacuo' ? 'text-cyan-400 bg-cyan-950' : 'text-slate-500'}`}><Icons.Chat /><span className="text-[9px] font-bold mt-1">Anti-Vácuo</span></button>
+                        <button onClick={() => setActiveTab('calculadora')} className={`flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${activeTab === 'calculadora' ? 'text-rose-400 bg-rose-950' : 'text-slate-500'}`}><Icons.Calculator /><span className="text-[9px] font-bold mt-1">Calc</span></button>
+                        <button onClick={() => setActiveTab('radarsumidos')} className={`flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${activeTab === 'radarsumidos' ? 'text-emerald-400 bg-emerald-950' : 'text-slate-500'}`}><Icons.Radar /><span className="text-[9px] font-bold mt-1">Radar</span></button>
+                        <button onClick={() => setActiveTab('simulador')} className={`flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all ${activeTab === 'simulador' ? 'text-purple-400 bg-purple-950' : 'text-slate-500'}`}><Icons.Gamepad /><span className="text-[9px] font-bold mt-1">Treinar</span></button>
+                    </div>
+                </div>
+            );
+        };
+
+        const rootElement = document.getElementById('root');
+        ReactDOM.createRoot(rootElement).render(<App />);
+    </script>
+</body>
+</html>
